@@ -1,0 +1,42 @@
+/* V5: continuidad del cielo y nubes en tránsito */
+body{isolation:isolate}
+#journey-ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0d091e;isolation:isolate}
+.journey-nebula{position:absolute;inset:-6%;background-image:url("__ASTRAL_NEBULA__");background-size:cover;background-position:60% center;opacity:.83;will-change:transform}
+#journey-stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.journey-edge{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0e0a204d 0%,transparent 65%),linear-gradient(0deg,#08051955,transparent 30%,transparent 72%,#08051936);pointer-events:none}
+#view{position:relative;z-index:1}
+#chrome{position:relative;z-index:3}
+footer{position:relative;z-index:1;background:linear-gradient(180deg,#0f0b20a6,#100d20de)!important;color:#d6cee1;--rule:#d4bad455;--ink:#f8ecdd;--ink-2:#d6cee1}
+#flight-clouds{position:fixed;inset:0;z-index:2;isolation:isolate;overflow:hidden;pointer-events:none!important;opacity:0;visibility:hidden;
+ -webkit-mask-image:linear-gradient(90deg,#000 0%,#000e 10%,#0007 22%,#0001 38%,#0001 62%,#0007 78%,#000e 90%,#000 100%);
+ mask-image:linear-gradient(90deg,#000 0%,#000e 10%,#0007 22%,#0001 38%,#0001 62%,#0007 78%,#000e 90%,#000 100%);
+ will-change:opacity}
+#flight-clouds.cloud-active{visibility:visible}
+.flight-cloud{position:absolute;left:0;top:0;width:115vw;height:52vh;min-height:235px;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;will-change:transform;opacity:.84}
+.flight-far{width:126vw;height:40vh;background-image:url("__FLIGHT_CLOUD_0__");opacity:.58;filter:blur(1.5px)}
+.flight-mid{width:112vw;height:54vh;background-image:url("__FLIGHT_CLOUD_1__");opacity:.82}
+.flight-near{width:129vw;height:65vh;background-image:url("__FLIGHT_CLOUD_0__");opacity:.88;filter:blur(.6px)}
+/* Glass surfaces let the shared atmosphere remain visible, but typography stays stable. */
+#view .observatory-stage.band{background:radial-gradient(ellipse at 74% 22%,#2c1b4f85 0%,#1d132e70 47%,#100d2080 90%)!important}
+#view .experience-hub{background:radial-gradient(ellipse at 83% 14%,#492d6b76,#1b142e96 69%,#100d2082)!important}
+#view .signband{background:linear-gradient(140deg,#241b3d9c,#170f2e85)!important;color:#f3ecdf;--ink:#f3ecdf;--ink-2:#d6c9df;--rule:#dac4df55;--rule-soft:#c9a8db22;--sun:#edc698}
+#view .band.b2{background:linear-gradient(150deg,#20162e9e,#130c2493)!important;color:#f5edde;--ink:#f5edde;--ink-2:#d0c2d8;--rule:#d4bce25a;--sun:#f0c298}
+#view>.band:not(.hero):not(.observatory-stage):not(.experience):not(.tview):not(.rview):not(.experience-hub):not(.signband):not(.b2):not(.br){background:radial-gradient(ellipse at center,#2517419b,#110c22a8)!important;color:#f6ebdc;--ink:#f6ebdc;--ink-2:#d6c9e3;--sun:#edc799}
+#view .band.br:not(.tview):not(.rview){background:linear-gradient(140deg,#20172fc9,#180f2ab0)!important;color:#f8eddd;--ink:#f8eddd;--ink-2:#d5c4db;--rule:#d3b9d655;--rule-soft:#b9a9d52a;--field:#1a142e;color-scheme:dark}
+#sample .rd-read{max-width:64ch}
+#view .experience{background:radial-gradient(ellipse at 65% 20%,#432c6270,#120c2486 70%)!important;color:#f6edde;--ink:#f6edde;--ink-2:#d3c7e1;--rule:#cdb7df55;--rule-soft:#dbc8f010;--field:#160e29f2;--sun:#edc799;--on-sun:#23172f;--err:#ffd1bb}
+.experience .guide-panel,.experience .game-card,.experience .pair-person,.experience .person-result,.experience .shared-reading{background:linear-gradient(145deg,#2a1e43e3,#160e29e8);border-color:#c6a6ce55;box-shadow:0 12px 35px #0a061955}
+.experience .chat-guide{background:#171128f7}.experience .xfield input{background:#110b22}
+.experience .mem-star{background:#160d2bee}
+.experience .mem-star.lit{background:#edc799}
+#view .tview.band.br,#view .rview.band.br{background:transparent!important;padding-block:clamp(28px,5vw,75px)}
+.rview.band.br>.wrap.narrow,.tview.band.br>.wrap.narrow{background:radial-gradient(ellipse at 75% 0,#fff3dff8,#f7eadef9);color:#31233c;--ink:#31233c;--ink-2:#5c4c60;--rule:#8e76995a;--rule-soft:#a584a718;--field:#fffaf3;--err:#982d36;--sun:#edc799;--on-sun:#2e203a;border:1px solid #e5c4a0;border-radius:14px;box-shadow:0 20px 90px #08041670;padding:clamp(18px,4.3vw,43px);max-width:845px;width:calc(100% - 36px)}
+.tview.band.br>.wrap.narrow{min-height:385px}
+.rview.band.br>.wrap.narrow .report-banner{max-width:none}
+@media(max-width:480px){.rview.band.br>.wrap.narrow,.tview.band.br>.wrap.narrow{width:calc(100% - 18px);padding:19px 15px;border-radius:10px}.flight-cloud{min-height:190px;width:120vw}.flight-mid,.flight-near{width:135vw}}
+@media(prefers-reduced-motion:reduce){#flight-clouds{visibility:hidden!important;opacity:0!important}.journey-nebula{will-change:auto}}
+@media print{#journey-ambient,#flight-clouds{display:none!important}.rview.band.br>.wrap.narrow{width:100%;max-width:none;padding:0;border:0;box-shadow:none;background:#fff!important}}
+
+#view .experience,#view .observatory-stage{color-scheme:dark}
+
+.flight-far{opacity:.72;filter:none}.flight-mid{opacity:.91}.flight-near{opacity:.96;filter:none}

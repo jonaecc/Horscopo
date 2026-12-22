@@ -1,0 +1,1 @@
+(()=>{function add(){const a=document.querySelector(".astral-actions");if(a&&!a.querySelector("[data-premium]")){const p=document.createElement("a");p.className="astral-secondary";p.href="checkout.html";p.dataset.premium="1";p.textContent="✦ Informes premium";a.append(p)}}new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add()})();
