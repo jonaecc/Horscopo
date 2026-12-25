@@ -1,4 +1,5 @@
 import {randomUUID,createHmac,timingSafeEqual} from "node:crypto";
+import {isDeepStrictEqual} from "node:util";
 
 export const route={path:"/api/paypal",rateLimit:{windowLimit:25,windowSize:60,aggregateBy:["ip","domain"]}};
 export const production=c=>c?.deploy?.context==="production" && c.deploy.published===true;
@@ -33,7 +34,7 @@ export async function reserve(db,c,quote,id=randomUUID()){
  if(!r.modified){
   const old=(await db.getWithMetadata(id,{type:"json"}))?.data;
   if(!old||old.phase!=="new"||old.expires<=Date.now()||
-    Object.keys(row).some(k=>k!=="expires"&&old[k]!==row[k]))throw Error();
+    Object.keys(row).some(k=>k!=="expires"&&!isDeepStrictEqual(old[k],row[k])))throw Error();
  }
  return {id:"pp-"+id,url:c.origin+route.path+"?q="+id};
 }
@@ -105,19 +106,19 @@ export async function serve(req,c,db,ops,send=fetch){
   if(step==="return"&&(!q.order||p.get("token")!==q.order))return blocked();
   if(step&&step!=="return")return blocked();
   if(!post){
-   const text=escape(q.sku)+" · "+(q.ars?escape(q.ars)+" ARS · "+escape(q.rate)+" ARS por "+q.currency+" · ":"")+q.value+" "+q.currency;
+   const text=escape(q.label||q.sku)+" · "+(q.ars?escape(q.ars)+" ARS · "+escape(q.rate)+" ARS por "+q.currency+" · ":"")+q.value+" "+q.currency;
    return page(c,'<p>'+text+'</p><form method="post" action="'+key+(q.order?"&amp;step=return&amp;token="+q.order:"")+'"><button>'+(q.order?"Verificar y confirmar":"Continuar a PayPal")+'</button></form>',{},true);
   }
   const orders="/v2/checkout/orders";
   if(q.phase==="new"){
    if(step||!await ops.valid(q))return blocked();
    const call=await api(c,send),back=c.origin+key+"&step=";
-   const data=await call(orders,{intent:"CAPTURE",purchase_units:[{reference_id:id,description:q.sku,amount:{currency_code:q.currency,value:q.value}}],
+   const data=await call(orders,{intent:"CAPTURE",purchase_units:[{reference_id:id,description:q.label||q.sku,amount:{currency_code:q.currency,value:q.value}}],
     payment_source:{paypal:{experience_context:{shipping_preference:"NO_SHIPPING",return_url:back+"return",cancel_url:back+"cancel"}}}},id);
    const link=new URL(data.links?.find(l=>["payer-action","approve"].includes(l.rel))?.href);
    if(!orderId.test(data.id)||link.origin!==c.web||link.username||link.password||link.searchParams.get("token")!==data.id)return blocked();
    await write({order:data.id,phase:"created"});
-   return new Response(null,{status:303,headers:{...headers,Location:link.href,"Set-Cookie":session(q)+"="+cookie(c,q)+"; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400"}});
+   return new Response(null,{status:303,headers:{...headers,Location:link.href,"Set-Cookie":session(q)+"="+cookie(c,q)+"; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age="+(c.live?2592000:86400)}});
   }
   if(step!=="return")return blocked();
   if(q.phase==="created"||q.phase==="capturing"){
@@ -137,10 +138,10 @@ export async function serve(req,c,db,ops,send=fetch){
   }
   if(q.phase==="captured"){
    if(!await ops.apply(q))return page(c,"Cobro recibido. Requiere revisión del negocio. No vuelvas a pagar.");
-   await write({phase:"done",until:Date.now()+900000});
+   await write({phase:"done",until:Date.now()+(ops.retentionMs||900000)});
   }
   if(q.phase!=="done")return blocked();
-  return page(c,"Pago confirmado. "+(ops.download&&c.live&&q.until>Date.now()?'<a href="'+key+'&amp;step=download">Descargar ZIP (15 minutos)</a>':"")+
+  return page(c,"Pago confirmado. "+(ops.download&&c.live&&q.until>Date.now()?'<a href="'+key+'&amp;step=download">'+escape(ops.downloadLabel||"Descargar archivo") +'</a>':"")+
     (q.back?'<a href="'+escape(q.back)+'">Volver al negocio</a>':""));
  }catch{return new Response("No se pudo verificar la operación. Reintentá desde esta página antes de volver a pagar.",{status:503,headers});}
 }

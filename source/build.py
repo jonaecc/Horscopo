@@ -30,8 +30,8 @@ js=js.replace('b.title=b.getAttribute("aria-label")||"";','b.title=b.getAttribut
 # Pause preference should not override OS accessibility preferences.
 js=js.replace('b.setAttribute("aria-pressed",String(reduceMotion()));','b.setAttribute("aria-pressed",String(reduceMotion()));b.disabled=motionMedia.matches;')
 once('(function init() {',js+'\n(function init() {')
-# Informes premium: enlace oculto hasta que los informes existan. Para mostrarlo, descomentar:
-# once("</body>", '<script src="premium-link.js"></script></body>')
+# Informes premium: el enlace consulta la disponibilidad del catálogo antes de mostrarse.
+once("</body>", '<script src="premium-link.js"></script></body>')
 out=root.parent/"public"/"index.html"
 out.write_bytes(s.replace("\n","\r\n").encode("utf-8"))
 qa=root.parent/".qa"

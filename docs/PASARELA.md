@@ -18,7 +18,7 @@ Abrir public/checkout.html o public/index.html (enlace Informes premium). Los m�
 - MP_SANDBOX_ACCESS_TOKEN (vendedor de prueba que devuelve test_user)
 - MP_SANDBOX_WEBHOOK_SECRET (clave de firma de la aplicación de prueba)
 - MP_SANDBOX_PRECIO_PERSONAL y MP_SANDBOX_PRECIO_DOS: establecer precios ARS con punto decimal, no se aplica cambio automático.
-Webhook de Mercado Pago, evento payment: https://<origen>/api/mp/webhook. Todos los secretos son privados del servidor, no guardar en Git ni en HTML. Usar despliegue preview dedicado HTTPS; no producción. Netlify Blobs almacena estados de ensayo separados, con consistencia fuerte. El código bloquea producción incluso si se configuran variables. No entrega PDF y no se habilita modo live hasta contar con informes calculados, recuperación de descargas y pruebas end-to-end reales de sandbox. Ninguna credencial se copió ni se llamó a los servicios de pago durante las pruebas locales.
+Webhook de Mercado Pago, evento payment: https://<origen>/api/mp/webhook. Todos los secretos son privados del servidor, no guardar en Git ni en HTML. Usar despliegue preview dedicado HTTPS; no producción. Netlify Blobs almacena estados de ensayo separados, con consistencia fuerte. Esta sección describe únicamente sandbox. El modo live usa variables LIVE independientes; ver docs/PRODUCCION.md. Ninguna credencial se copió ni se llamó a los servicios de pago durante las pruebas locales.
  
 ## Referencias oficiales
 - https://developer.paypal.com/api/rest/integration/orders-api

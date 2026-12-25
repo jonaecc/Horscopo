@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@netlify/blobs": "11.1.12"
+    "@netlify/blobs": "11.1.12",
+    "astronomy-engine": "2.1.19",
+    "pdf-lib": "1.17.1",
+    "tz-lookup": "6.1.25"
   },
   "scripts": {
     "test": "node --test test-payments.mjs"

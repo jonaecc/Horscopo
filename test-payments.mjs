@@ -69,3 +69,80 @@ test("MP checkout, signed notification, verified status, no duplicate preference
  liveMerchant=true;const other=purchase("personal","mp","3000.00","ARS");
  a.equal((await checkout(req("/api/checkout",other),ctx,env,get,send)).status,503);
 });
+
+// Live flows are tested with an injected provider; these tests never send real requests.
+import {PDFDocument} from "pdf-lib";
+import {prepareReport,generatePdf} from "./report-core.mjs";
+const liveCtx={deploy:{context:"production",published:true}};
+const liveVals={CIELO_LIVE_ENABLED:"si",CIELO_LIVE_PUBLIC:"no",CIELO_LIVE_ORIGIN:origin,CIELO_LIVE_SESSION_SECRET:"fixture-live-0123456789-0123456789",CIELO_LIVE_TEST_TOKEN:"fixture-private-0123456789-0123456789",CIELO_LIVE_CONTACT_EMAIL:"test@example.invalid",CIELO_LIVE_SELLER_NAME:"Fixture",CIELO_LIVE_SELLER_ADDRESS:"Fixture address",CIELO_LIVE_SELLER_CUIT:"00000000000",PAYPAL_LIVE_ENABLED:"si",PAYPAL_LIVE_ORIGIN:origin,PAYPAL_LIVE_CLIENT_ID:"fixture",PAYPAL_LIVE_SECRET:"fixture-only-live",PAYPAL_LIVE_MERCHANT_ID:"TESTSTORE0001",PAYPAL_LIVE_CURRENCY:"USD",PAYPAL_LIVE_PRECIO_PERSONAL:"2.99",PAYPAL_LIVE_PRECIO_DOS:"4.99",MP_LIVE_ENABLED:"si",MP_LIVE_ACCESS_TOKEN:"fixture-live",MP_LIVE_WEBHOOK_SECRET:"fixture-live-signature",MP_LIVE_SELLER_ID:"789",MP_LIVE_PRECIO_PERSONAL:"5000",MP_LIVE_PRECIO_DOS:"8300"};
+const liveEnv={get:k=>liveVals[k]},testHeader={"X-Cielo-Test":liveVals.CIELO_LIVE_TEST_TOKEN};
+const pb={name:"Prueba",city:"Buenos Aires",date:"1990-01-01",time:"12:00",lat:-34.6037,lon:-58.3816},pb2={name:"Otro",city:"Mexico",date:"1996-10-10",time:null,lat:19.4326,lon:-99.1332};
+test("Carta astronómica real, huso histórico, desconocimiento de hora y PDF",async()=>{
+ const [c]=prepareReport("personal",[pb]);
+ a.equal(c.utc,"1990-01-01T14:00:00.000Z");a.equal(c.planets.length,10);a.equal(c.planets[0].sign,"Capricornio");a.ok(c.ascendant>=0&&c.ascendant<360);a.equal(c.houses.length,12);
+ const d=prepareReport("dos",[pb,pb2]);a.equal(d[1].ascendant,null);a.equal(d[1].houses.length,0);
+ for(const [id,data,num] of [["personal",[c],3],["dos",d,5]]){const pdf=await generatePdf(id,data);a.ok(pdf.length>8000);a.equal((await PDFDocument.load(pdf)).getPageCount(),num);}
+ a.throws(()=>prepareReport("personal",[{...pb,date:"2020-02-31"}]));a.throws(()=>prepareReport("personal",[{...pb,lat:100}]));
+});
+test("Live catalog is private by default and cannot be used on preview",async()=>{
+ const get=dbFactory(),send=()=>a.fail("network");
+ const getPage=async (c,e,h)=>await (await checkout(req("/api/checkout",null,h),c,e,get,send)).json();
+ for(const [c,e,h] of [[liveCtx,liveEnv,{}],[ctx,liveEnv,testHeader],[liveCtx,{get:k=>k==="CIELO_LIVE_ORIGIN"?"https://other.invalid":liveEnv.get(k)},testHeader]])a.equal((await getPage(c,e,h)).products[0].methods.paypal,null);
+ a.equal((await getPage(liveCtx,liveEnv,testHeader)).products[1].methods.mp.value,"8300.00");
+ const b={...purchase(),consent:true,births:[pb]};a.equal((await checkout(req("/api/checkout",b),liveCtx,liveEnv,get,send)).status,403);
+ a.equal((await checkout(req("/api/checkout",{...b,births:[]},testHeader),liveCtx,liveEnv,get,send)).status,400);
+});
+test("Live PayPal: verified capture grants report once, private trial prevents second order",async()=>{
+ const get=dbFactory(),b={...purchase(),consent:true,births:[pb]};
+ const res=await checkout(req("/api/checkout",b,testHeader),liveCtx,liveEnv,get,()=>a.fail("network"));
+ a.equal(res.status,200);const url=(await res.json()).url;
+ a.equal((await checkout(req("/api/checkout",{...b,id:randomUUID()},testHeader),liveCtx,liveEnv,get,()=>a.fail("network"))).status,409);
+ const c=ppConfig(req("/api/checkout"),liveCtx,liveEnv);a.equal(c.live,true);a.equal(c.api,"https://api-m.paypal.com");
+ const result=await exercise(url,c,(r,send)=>paypal(r,liveCtx,liveEnv,get,send),async paid=>{const q=await get({name:"cielo-live-pp"}).get(b.id);a.equal(q.phase==="done",paid);if(paid)a.ok(q.until>Date.now()+29*86400000)});
+ a.equal(result.status,200);a.equal(result.headers.get("content-type"),"application/pdf");a.equal((await PDFDocument.load(await result.arrayBuffer())).getPageCount(),3);
+});
+test("Live MP: real seller, amount & live_mode, signed payment, refund blocks PDF",async()=>{
+ const get=dbFactory(),b={...purchase("dos","mp","8300.00","ARS"),consent:true,births:[pb,pb2]};
+ let paid=false,refund=false,wrongSeller=false,testPayment=false,n=0;
+ const p=()=>({id:123,collector_id:wrongSeller?555:789,currency_id:"ARS",external_reference:b.id,transaction_amount:8300,live_mode:!testPayment,status:paid?"approved":"pending",transaction_amount_refunded:refund?8300:0});
+ const send=async(u,o)=>{
+  a.ok(u.startsWith("https://api.mercadopago.com/"));
+  if(u.endsWith("/users/me"))return Response.json({id:789,tags:[]});
+  if(u.endsWith("/checkout/preferences")){n++;const v=JSON.parse(o.body);a.equal(v.items[0].unit_price,8300);a.equal(v.items[0].title,"Atlas de Dos Cielos");return Response.json({id:"pref",collector_id:789,init_point:"https://www.mercadopago.com.ar/checkout/test"});}
+  if(u.includes("/payments/search?"))return Response.json({results:[p()]});
+  if(u.endsWith("/payments/123"))return Response.json(p());a.fail(u);
+ };
+ const res=await checkout(req("/api/checkout",b,testHeader),liveCtx,liveEnv,get,send);a.equal(res.status,200);
+ const cookie=res.headers.get("set-cookie").split(";")[0],state=async(d=false,auth=cookie)=>checkout(req("/api/checkout?mp="+b.id+(d?"&download=1":""),null,{cookie:auth}),liveCtx,liveEnv,get,send);
+ a.equal((await state(true)).status,403);a.equal((await state(true,"")).status,403);
+ a.equal((await checkout(req("/api/checkout",{...b,id:randomUUID()},testHeader),liveCtx,liveEnv,get,send)).status,409);a.equal(n,1);
+ const stamp="1234",rid="abc",sig=createHmac("sha256",liveVals.MP_LIVE_WEBHOOK_SECRET).update("id:123;request-id:"+rid+";ts:"+stamp+";").digest("hex");
+ const hook=()=>notifyMP(req("/api/mp/webhook?type=payment&data.id=123",{},{ "x-request-id":rid,"x-signature":"ts="+stamp+",v1="+sig}),liveCtx,liveEnv,get,send);
+ paid=true;wrongSeller=true;a.equal((await state(true)).status,403);wrongSeller=false;testPayment=true;a.equal((await state(true)).status,403);testPayment=false;
+ a.equal((await hook()).status,200);a.equal((await (await state()).json()).estado,"live_confirmed");
+ const pdf=await state(true);a.equal(pdf.status,200);a.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(),5);
+ refund=true;a.equal((await state(true)).status,403);
+});
+
+import {request as refundRequest} from "./netlify/functions/arrepentimiento.mjs";
+import {prune} from "./netlify/functions/limpiar-informes.mjs";
+test("Public sales require seller identity; private-test config cannot accidentally open them",async()=>{
+ const get=dbFactory(),envOpen={get:k=>k==="CIELO_LIVE_PUBLIC"?"si":liveVals[k]},envMissing={get:k=>k==="CIELO_LIVE_PUBLIC"?"si":k==="CIELO_LIVE_SELLER_CUIT"?undefined:liveVals[k]};
+ const page=async e=>await (await checkout(req("/api/checkout"),liveCtx,e,get,()=>a.fail("network"))).json();
+ a.equal((await page(envOpen)).products[0].methods.paypal.value,"2.99");
+ a.equal((await page(envMissing)).products[0].methods.paypal,null);
+});
+test("Consumer withdrawal request returns a receipt and is saved; cross-origin rejected",async()=>{
+ const get=dbFactory(),make=originValue=>new Request(origin+"/api/arrepentimiento",{method:"POST",headers:{origin:originValue,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({email:"buyer@example.invalid",reference:"ABCD",message:"Solicito revisión"})});
+ a.equal((await refundRequest(make("https://evil.invalid"),liveCtx,liveEnv,get)).status,403);
+ const r=await refundRequest(make(origin),liveCtx,liveEnv,get);a.equal(r.status,200);const text=await r.text(),id=text.match(/<strong>([0-9a-f-]{36})<\/strong>/)[1];
+ a.equal((await get({name:"cielo-live-solicitudes"}).get(id)).status,"pending");
+});
+test("Expired chart data are removed without erasing payment records",async()=>{
+ const db=memory(),mp=memory(),now=Date.now(),id=randomUUID(),other=randomUUID();
+ await db.setJSON(id,{id,phase:"done",until:now-1,charts:[1],capture:"ABC"},{onlyIfNew:true});
+ await db.setJSON(other,{id:other,phase:"done",until:now+100,charts:[2],capture:"DEF"},{onlyIfNew:true});
+ for(const x of [db,mp])x.list=async function*(){yield {blobs:[...this.rows.keys()].map(key=>({key}))}};
+ a.equal(await prune(({name})=>name==="cielo-live-pp"?db:mp,now),1);
+ a.equal((await db.getWithMetadata(id)).data.capture,"ABC");a.equal((await db.getWithMetadata(id)).data.charts,undefined);a.deepEqual((await db.getWithMetadata(other)).data.charts,[2]);
+});
