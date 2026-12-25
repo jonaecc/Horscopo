@@ -91,10 +91,10 @@ const houseTopics=["identidad","recursos","comunicación","hogar","creatividad",
 export async function generatePdf(sku,charts){
  const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
  const width=595,height=842;
- doc.setTitle(sku==="dos"?"Atlas de Dos Cielos":"Atlas Astral Personal");doc.setAuthor("Cielo Propio");
+ doc.setTitle(sku==="dos"?"Atlas de Dos Cielos":"Atlas Astral Personal");doc.setAuthor("Velo Violeta");
  const line=(p,s,x,y,size=12,color=C.txt,f=font)=>p.drawText(allowed(s),{x,y,size,font:f,color});
  const para=(p,s,x,y,max=499,size=12,color=C.txt)=>{let row="";for(const word of allowed(s).split(/\s+/)){const next=row?row+" "+word:word;if(font.widthOfTextAtSize(next,size)>max&&row){line(p,row,x,y,size,color);y-=size+6;row=word;}else row=next;}if(row){line(p,row,x,y,size,color);y-=size+6;}return y;};
- const newPage=(title,kicker)=>{const p=doc.addPage([width,height]);p.drawRectangle({x:0,y:0,width,height,color:C.bg});p.drawRectangle({x:30,y:30,width:535,height:782,borderColor:C.line,borderWidth:.7});for(let i=0;i<55;i++){const x=35+((i*151+17)%525),y=38+((i*197+73)%764);p.drawCircle({x,y,size:i%7===0?1.15:.5,color:C.line});}line(p,"C I E L O   P R O P I O",49,785,10,C.gold,bold);line(p,title,49,746,23,C.txt,bold);line(p,kicker,49,722,11,C.muted);return p;};
+ const newPage=(title,kicker)=>{const p=doc.addPage([width,height]);p.drawRectangle({x:0,y:0,width,height,color:C.bg});p.drawRectangle({x:30,y:30,width:535,height:782,borderColor:C.line,borderWidth:.7});for(let i=0;i<55;i++){const x=35+((i*151+17)%525),y=38+((i*197+73)%764);p.drawCircle({x,y,size:i%7===0?1.15:.5,color:C.line});}line(p,"V E L O   V I O L E T A",49,785,10,C.gold,bold);line(p,title,49,746,23,C.txt,bold);line(p,kicker,49,722,11,C.muted);return p;};
  const section=(p,label,text,y)=>{line(p,label,49,y,15,C.gold,bold);return para(p,text,49,y-22)-15};
  const chartPage=(c)=>{const p=newPage("Tu cielo de nacimiento",c.person.name);let y=690;y=para(p,c.person.date+"  |  "+(c.person.time??"Hora desconocida")+"  |  "+c.person.city,49,y);y=para(p,c.person.zone+"  |  coordenadas "+c.person.lat+", "+c.person.lon,49,y,499,10,C.muted);
  const cx=297,cy=488,r=151;p.drawCircle({x:cx,y:cy,size:r,borderColor:C.gold,borderWidth:1});p.drawCircle({x:cx,y:cy,size:r-29,borderColor:C.line,borderWidth:.7});
@@ -116,9 +116,9 @@ export async function generatePdf(sku,charts){
  section(p,"Pregunta para tu diario","Elegí una situación cotidiana. ¿Qué parte depende de tus decisiones y qué parte de factores que no controlás? Usá la carta como metáfora, no como destino.",y-10);};
  if(sku==="personal"){chartPage(charts[0]);interpretation(charts[0]);deeper(charts[0]);}
  else {for(const c of charts){chartPage(c);interpretation(c);}const p=newPage("Dos cielos, un encuentro",charts.map(c=>c.person.name).join(" + "));let y=682;for(let i=0;i<2;i++){const c=charts[i];y=section(p,c.person.name+" · Sol y Luna","Sol: "+c.planets[0].sign+" ("+themes[signs.indexOf(c.planets[0].sign)]+"). Luna: "+c.planets[1].sign+" ("+themes[signs.indexOf(c.planets[1].sign)]+"). Busquen ejemplos concretos, no etiquetas fijas.",y);}for(const a of aspects(charts[0].planets,charts[1].planets).filter(a=>["Sol","Luna","Mercurio","Venus","Marte"].includes(a.a)&&["Sol","Luna","Mercurio","Venus","Marte"].includes(a.b)).slice(0,4)){y=section(p,a.a+" de A / "+a.b+" de B · "+a.type,"Orbe "+a.orb.toFixed(1)+"°. Este símbolo propone "+meanings[a.type]+" No mide compatibilidad real.",y);}if(y>90)para(p,"Conversen sobre límites, acuerdos y afecto. Ninguna configuración determina si una relación debe continuar.",49,y,499,10,C.muted);}
- const pages=doc.getPages();pages.forEach((p,i)=>{line(p,"ASTRONOMÍA: Astronomy Engine 2.1.19 | Lectura simbólica, no predicción.",49,48,8,C.muted);line(p,(i+1)+"/"+pages.length,519,48,8,C.gold);});
+ const pages=doc.getPages();pages.forEach((p,i)=>{line(p,"Astronomy Engine 2.1.19 | Lectura simbólica | @velo.violeta",49,48,8,C.muted);line(p,(i+1)+"/"+pages.length,519,48,8,C.gold);});
  return doc.save();
 }
 export async function pdfResponse(sku,charts){
- const bytes=await generatePdf(sku,charts);return new Response(bytes,{headers:{"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="cielo-propio-'+sku+'.pdf"',"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+ const bytes=await generatePdf(sku,charts);return new Response(bytes,{headers:{"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="velo-violeta-'+sku+'.pdf"',"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 }

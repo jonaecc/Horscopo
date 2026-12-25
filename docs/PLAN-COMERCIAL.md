@@ -1,4 +1,4 @@
-# Cielo Propio | Plan comercial y de contenidos (v6)
+# Velo Violeta | Plan comercial y de contenidos (v6)
 Fecha: 22/12/2026
 Estado: propuesta de trabajo. No cambia la versión visual v5 ni activa cobros.
 

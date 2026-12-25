@@ -1,4 +1,4 @@
-/* Cielo Propio v2: observatorio, continuidad y lectura ampliada. */
+/* Velo Violeta v2: observatorio, continuidad y lectura ampliada. */
 const UI2={
  es:{
   kicker:"Un observatorio para conocerte",hero:"Tu historia empieza bajo un cielo único.",lead:"Descubre tu Sol y tu Luna en una carta celeste interactiva. Después, explora lo que revelan 20 respuestas sobre tu forma de ser.",

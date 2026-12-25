@@ -1,4 +1,4 @@
-/* V4 CIELO PROPIO · VIAJE ASTRAL */
+/* V4 VELO VIOLETA · VIAJE ASTRAL */
 :root{--astral-void:#080615;--astral-purple:#24143c;--astral-lavender:#d5c6f2;--astral-gold:#f0c99b;--astral-cream:#fff1df}
 :root[data-theme=dark]{--sky:#100b22;--sky-2:#1c1530;--ink:#f8eedf;--ink-2:#c9bfdc;--rule:#c6acd655;--field:#160f2a;--sun:#f0c99b;--on-sun:#20132c}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#100b22;--sky-2:#1c1530;--ink:#f8eedf;--ink-2:#c9bfdc;--rule:#c6acd655;--field:#160f2a;--sun:#f0c99b;--on-sun:#20132c}}

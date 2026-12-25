@@ -32,7 +32,7 @@ export async function checkout(req,ctx,env,get,send=fetch){
   }
   if(method==="mp")return await start(req,mpConfig(req,ctx,env),store(get,"mp",isLive),id,sku,value,send,charts);
   const c=ppConfig(req,ctx,env);
-  const result=await reserve(store(get,"pp",isLive),c,{sku,label:getProduct(sku).name,value,expires:Date.now()+1800000,back:c.origin+"/checkout.html",...(charts?{charts}:{})},id);
+  const result=await reserve(store(get,"pp",isLive),c,{sku,label:"Velo Violeta | "+getProduct(sku).name,value,expires:Date.now()+1800000,back:c.origin+"/checkout.html",...(charts?{charts}:{})},id);
   return json({url:result.url});
  }catch{return json({error:"No pudimos verificar la operaciÃ³n. RevisÃ¡ antes de volver a pagar."},503);}
 }

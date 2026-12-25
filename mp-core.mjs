@@ -36,7 +36,7 @@ export async function start(req,c,db,id,sku,value,send=fetch,charts){
  const result=await db.setJSON(id,row,{onlyIfNew:true});
  if(!result.modified)return json({error:"La orden ya existe. Revisá su estado; no repitas el pago."},409);
  const back=c.origin+"/checkout.html?mp="+id;
- const pref=await api(c,send,"/checkout/preferences",{items:[{id:sku,title:(c.live?"":"PRUEBA - ")+getProduct(sku).name,quantity:1,currency_id:"ARS",unit_price:Number(value)}],external_reference:id,notification_url:c.origin+"/api/mp/webhook",back_urls:{success:back,pending:back,failure:back},auto_return:"approved",payment_methods:{excluded_payment_types:[{id:"ticket"},{id:"atm"}]}},id);
+ const pref=await api(c,send,"/checkout/preferences",{items:[{id:sku,title:(c.live?"Velo Violeta | ":"PRUEBA - ")+getProduct(sku).name,quantity:1,currency_id:"ARS",unit_price:Number(value)}],external_reference:id,notification_url:c.origin+"/api/mp/webhook",back_urls:{success:back,pending:back,failure:back},auto_return:"approved",payment_methods:{excluded_payment_types:[{id:"ticket"},{id:"atm"}]}},id);
  const link=new URL(pref.init_point);
  if(!pref.id||String(pref.collector_id)!==seller||!["https://www.mercadopago.com.ar","https://www.mercadopago.com"].includes(link.origin)||link.username||link.password)throw Error("Invalid redirect");
  const r=await db.getWithMetadata(id,{type:"json"});

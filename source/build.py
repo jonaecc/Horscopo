@@ -12,8 +12,8 @@ def once(old,new):
  assert s.count(old)==1,(old[:100],s.count(old))
  s=s.replace(old,new,1)
 once('<!doctype html><html><head>', '<!doctype html><html lang="es"><head>')
-once('</head><body>','<title>Cielo Propio | Tu cielo personal</title><meta name="description" content="Explora tu Sol y tu Luna en un observatorio interactivo, y una lectura simbólica basada en tus respuestas."><meta name="theme-color" content="#10172d"></head><body>')
-once('<title>Cielo Propio</title>','')
+once('</head><body>','<title>Velo Violeta | Astrología, tarot y mapas del cielo</title><meta name="description" content="Descubrí tu cielo de nacimiento, explorá el tarot y las conexiones entre dos cartas. Lecturas simbólicas e informes personalizados."><meta property="og:type" content="website"><meta property="og:title" content="Velo Violeta | Astrología y tarot"><meta property="og:description" content="Un viaje simbólico entre las estrellas: tarot, cartas natales y lecturas personalizadas."><meta name="twitter:card" content="summary"><meta name="theme-color" content="#18102d"><link rel="icon" type="image/svg+xml" href="brand.svg"></head><body>')
+once('<title>Velo Violeta</title>','')
 s=re.sub(r'<meta name="claude:[^"]+"[^>]*>','',s)
 # Preserve embedded fonts, engine, corpus, and report sample.
 idx=s.rfind("</style>")

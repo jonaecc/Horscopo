@@ -1,4 +1,4 @@
-# Cielo Propio
+# Velo Violeta
 Web de experiencias astrológicas simbólicas. Versión consolidada: portal aprobado + informes PDF y pasarelas sandbox y producción protegida.
 
 ## Despliegue de la versión gratuita

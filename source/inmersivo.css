@@ -1,4 +1,4 @@
-/* v3 — Cielo Propio, atlas nocturno. Paleta obsidiana / lavanda / oro viejo. */
+/* v3 — Velo Violeta, atlas nocturno. Paleta obsidiana / lavanda / oro viejo. */
 :root{--cosmic-night:#080c1e;--cosmic-ink:#f4edde;--cosmic-gold:#ebc38a;--cosmic-violet:#7683d3;--cosmic-silver:#b8c5e2}
 :root[data-theme=dark],:root:not([data-theme=light]){
  --sky:#10152c;--sky-2:#171c35;--ink:#f4edde;--ink-2:#c1c9df;--field:#11172e;--rule:#b3b7d64b;--sun:#ebc38a

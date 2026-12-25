@@ -1,4 +1,4 @@
-# Cielo Propio - pasarela de ensayo v1
+# Velo Violeta - pasarela de ensayo v1
 Copia independiente de la web v5, no modifica la web activa ni PlantillaMake. No contiene secretos. Reutiliza paypal-core.mjs y paypal-mock.mjs de PlantillaMake-integracion; mp-core.mjs adapta vender.mjs y webhook.mjs al catálogo de informes, sin copiar datos de clientes, entregas comerciales ni credenciales de la tienda.
  
 ## Prueba local

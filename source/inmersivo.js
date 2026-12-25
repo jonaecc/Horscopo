@@ -93,7 +93,7 @@ mountSky=function(){
  skyCleanup=()=>{intersection.disconnect();hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",resetPointer);window.removeEventListener("blur",resetPointer);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("cp-motion",refresh);motionMedia.removeEventListener("change",refresh);pointerFine.removeEventListener("change",resetPointer)};
  resize();refresh();
 };
-const MARK_CIELO='<svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><circle cx="19" cy="19" r="15" stroke="currentColor" stroke-width=".85" opacity=".6"/><ellipse cx="19" cy="19" rx="18" ry="8" transform="rotate(-31 19 19)" stroke="currentColor" stroke-width=".9"/><path d="M19 9l2.5 7.5L29 19l-7.5 2.5L19 29l-2.5-7.5L9 19l7.5-2.5z" fill="currentColor"/><circle cx="29" cy="9" r="1.6" fill="currentColor"/></svg>';
+const MARK_CIELO='<svg viewBox="0 0 34 28" aria-hidden="true" fill="none"><path d="M26 4a11 11 0 1 0 4 16C17 20 13 11 18 4" fill="#d9b9ff" opacity=".88"/><path d="M4 21C12 11 23 15 30 5" stroke="#eac99a" stroke-width="1.4" stroke-linecap="round"/><path d="M25 2v6M22 5h6M8 23v4M6 25h4" stroke="#d8b7ff" stroke-width="1.2" stroke-linecap="round"/></svg>';
 document.querySelector(".brand svg").outerHTML=MARK_CIELO;
 const nav=document.createElement("nav");nav.className="mainnav";nav.setAttribute("aria-label","Navegación principal");document.querySelector(".tools").before(nav);
 function navUpdate(){

@@ -108,7 +108,7 @@ test("Live MP: real seller, amount & live_mode, signed payment, refund blocks PD
  const send=async(u,o)=>{
   a.ok(u.startsWith("https://api.mercadopago.com/"));
   if(u.endsWith("/users/me"))return Response.json({id:789,tags:[]});
-  if(u.endsWith("/checkout/preferences")){n++;const v=JSON.parse(o.body);a.equal(v.items[0].unit_price,8300);a.equal(v.items[0].title,"Atlas de Dos Cielos");return Response.json({id:"pref",collector_id:789,init_point:"https://www.mercadopago.com.ar/checkout/test"});}
+  if(u.endsWith("/checkout/preferences")){n++;const v=JSON.parse(o.body);a.equal(v.items[0].unit_price,8300);a.equal(v.items[0].title,"Velo Violeta | Atlas de Dos Cielos");return Response.json({id:"pref",collector_id:789,init_point:"https://www.mercadopago.com.ar/checkout/test"});}
   if(u.includes("/payments/search?"))return Response.json({results:[p()]});
   if(u.endsWith("/payments/123"))return Response.json(p());a.fail(u);
  };

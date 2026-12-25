@@ -1,4 +1,4 @@
-# Cielo Propio — paso a producción
+# Velo Violeta — paso a producción
 ## Qué entrega esta versión
 - Atlas Astral Personal: PDF ilustrado de tres páginas, carta tropical, diez posiciones eclípticas geocéntricas, ascendente y casas de signo entero si se conoce la hora, interpretación y aspectos.
 - Atlas de Dos Cielos: cinco páginas, dos cartas, lecturas personales y comparación de aspectos. No promete compatibilidad real, predicciones ni diagnóstico.
@@ -7,6 +7,7 @@
 - Los proveedores procesan los datos de pago; no recibimos tarjetas. Las credenciales nunca se guardan en el navegador ni en Git.
 ## Precios
 El BCRA publicó ARS 1654,73 por USD (tipo minorista vendedor promedio, 24/12/2026, https://www.bcra.gob.ar/principales-variables/). US$ 2,99 equivale a ARS 4.947,64 y US$ 4,99 a ARS 8.257,10. Precios redondeados: **ARS 5.000 / 8.300**. No son cotizaciones dinámicas ni incluyen cálculo de comisiones; verificar costos del procesador.
+La identidad pública es Velo Violeta, Instagram https://www.instagram.com/velo.violeta/. Las variables CIELO_ y los nombres de los stores permanecen por compatibilidad; no hay que volver a configurar secretos por el cambio de marca. Los títulos de compras nuevas usan Velo Violeta; el nombre legal del comercio y lo que se ve en el extracto del cliente depende de las configuraciones de cada proveedor de pago.
 ## Netlify
 Usar el repositorio jonaecc/Horscopo, rama main cuando esté aprobada; publicación public, build npm test, funciones netlify/functions, Node 22 como en netlify.toml. No subir .env. Desde Project configuration / Environment variables, alcance Functions si se puede, contexto Production únicamente para las variables LIVE.
 1. Generar dos secretos distintos de 32 bytes. En PowerShell: `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` (ejecutar dos veces). Usar uno para CIELO_LIVE_SESSION_SECRET y otro para CIELO_LIVE_TEST_TOKEN. Nunca pegar valores de credenciales en chat, repositorio o URL.

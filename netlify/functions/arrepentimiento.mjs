@@ -4,7 +4,7 @@ import {live,sellerInfo} from "../../catalog.mjs";
 export const config={path:"/api/arrepentimiento",rateLimit:{windowLimit:8,windowSize:60,aggregateBy:["ip","domain"]}};
 const headers={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'","X-Content-Type-Options":"nosniff"};
 const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
-const response=(s,status=200)=>new Response('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cielo Propio · Solicitud de arrepentimiento</title><main><h1>Botón de arrepentimiento</h1>'+s+'<p><a href="/">Volver al inicio</a></p></main></html>',{status,headers});
+const response=(s,status=200)=>new Response('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velo Violeta · Solicitud de arrepentimiento</title><main><h1>Botón de arrepentimiento</h1>'+s+'<p><a href="/">Volver al inicio</a></p></main></html>',{status,headers});
 export async function request(req,ctx,env,get){
  const origin=new URL(req.url).origin;
  if(!live(req,ctx,env))return response("No hay ventas habilitadas.",404);

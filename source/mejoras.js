@@ -322,7 +322,7 @@ renderHome=function(){
   reading.after(box);
   box.firstChild.onclick=async()=>{
    const url=new URL(location.href);url.searchParams.set("sign",selectedSign);url.hash="";
-   try{if(navigator.share)await navigator.share({title:"Cielo Propio",url:url.href});else{await navigator.clipboard.writeText(url.href);box.lastChild.textContent=mej().copied}}
+   try{if(navigator.share)await navigator.share({title:"Velo Violeta",url:url.href});else{await navigator.clipboard.writeText(url.href);box.lastChild.textContent=mej().copied}}
    catch(e){if(e.name!=="AbortError")box.lastChild.textContent=url.href}
   };
  }
@@ -334,7 +334,7 @@ function paintBack(c){
  const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#0d091e");g.addColorStop(.5,"#2b1a4d");g.addColorStop(1,"#080615");c.fillStyle=g;c.fillRect(0,0,1080,1920);
  let seed=77;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<260;i++){c.fillStyle="rgba(232,226,255,"+(.12+rnd()*.55)+")";c.beginPath();c.arc(rnd()*1080,rnd()*1920,.6+rnd()*1.9,0,7);c.fill()}
- text(c,"Cielo Propio",540,150,54,"#f0c99b");
+ text(c,"Velo Violeta",540,150,54,"#f0c99b");
 }
 function text(c,value,x,y,size,color,max=940,line=size*1.25){
  c.fillStyle=color;c.textAlign="center";c.font="400 "+size+"px Literata, Georgia, serif";
@@ -392,7 +392,7 @@ async function shareImage(name,draw,status){
   paintBack(c);draw(c);
   text(c,S.lang==="es"?"Lectura simbólica, para reflexionar y compartir":"A symbolic reading, to reflect on and share",540,1840,30,"#bcaecb");
   const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error("canvas")),"image/png"));
-  const file=new File([blob],"cielo-propio-"+name+".png",{type:"image/png"});
+  const file=new File([blob],"velo-violeta-"+name+".png",{type:"image/png"});
   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
   const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
   if(status)status.textContent=mej().saved;
