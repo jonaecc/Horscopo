@@ -1,0 +1,52 @@
+/* v7 — Cada arcano según su lugar en la tirada.
+   Por carta: [situación, otra perspectiva, un paso posible, pregunta para profundizar].
+   El orden es el mismo que ARCANA (0 El Loco … 21 El Mundo). */
+const TAROT_POS={
+es:[
+["Algo está empezando y todavía no tiene forma definida.","¿Y si no hiciera falta saberlo todo antes de moverte?","Haz una prueba pequeña, que puedas deshacer.","¿Qué intentarías si no tuvieras que hacerlo bien a la primera?"],
+["Tienes a mano más recursos de los que estás usando.","Quizá no falte nada nuevo, sino combinar lo que ya sabes.","Elige una sola herramienta y úsala diez minutos.","¿Qué habilidad tuya estás dando por sentada?"],
+["Hay algo que intuyes y aún no puedes explicar.","Escuchar un poco más también es hacer algo.","Anota lo que sabes y, aparte, lo que solo supones.","¿Qué te dice la calma que el apuro no te deja oír?"],
+["Algo que te importa está pidiendo cuidado y tiempo.","Lo que crece no siempre se puede acelerar.","Reserva un rato para crear algo o para descansar.","¿Qué quieres que crezca y qué necesita de ti?"],
+["El asunto necesita orden y límites claros.","Una estructura puede sostenerte en lugar de encerrarte.","Divide la tarea en dos pasos y ponle fecha al primero.","¿Qué límite te haría las cosas más fáciles?"],
+["Estás entre lo que se espera de ti y lo que tú crees.","Una costumbre puede guardar algo valioso aunque pida ajustes.","Pregunta a alguien con experiencia cómo lo resolvió.","¿Qué idea heredada volverías a elegir hoy?"],
+["Hay una elección que habla de tus valores.","Elegir una cosa también es decir qué te importa más.","Escribe dos opciones y el valor que representa cada una.","¿Qué decisión se parece más a quien quieres ser?"],
+["Hay movimiento, pero conviene mirar hacia dónde.","Ir más despacio puede ayudarte a mantener el rumbo.","Define el próximo paso que puedas comprobar.","¿Qué fuerzas tiran en direcciones distintas?"],
+["Te piden paciencia en algo que despierta mucha emoción.","La firmeza y la amabilidad pueden ir juntas.","Respira y haz una pausa antes de responder.","¿Dónde te ayudaría ser más amable contigo?"],
+["Necesitas distancia para pensar con claridad.","Apartarte un rato no es abandonar el asunto.","Busca diez minutos sin pantallas ni opiniones.","¿Qué pregunta solo puedes responder tú?"],
+["Las circunstancias están cambiando y no todo depende de ti.","Este momento es una etapa, no el cuadro completo.","Haz dos listas: lo que puedes hacer y lo que no controlas.","¿Qué cambio ya empezó aunque no lo hayas elegido?"],
+["Hay algo que pide ser mirado con equidad.","Los hechos y lo que sientes merecen espacio los dos.","Escribe una razón a favor y otra en contra.","¿Qué te parecería justo si le pasara a otra persona?"],
+["Algo está en pausa y empujar no lo está moviendo.","Desde otro ángulo, la espera puede mostrarte algo.","Describe la situación como la contaría otra persona.","¿Qué cambia si dejas de forzar el resultado?"],
+["Una etapa o una forma de hacer las cosas está terminando.","Soltar algo puede dejar lugar para lo que sigue.","Elige una cosa pequeña para dejar atrás esta semana.","¿Qué hábito ya cumplió su función?"],
+["Conviven necesidades distintas que piden equilibrio.","No tienes que elegir entre todo y nada.","Ajusta una rutina para que sea más sostenible.","¿Qué mezcla te haría sentir más en tu centro?"],
+["Algo se siente más atado de lo que quisieras.","Notar la atadura ya es un primer margen de libertad.","Pon un límite pequeño y observa qué cambia.","¿Qué sigues haciendo por inercia?"],
+["Un plan o una certeza se está moviendo.","Lo que se cae puede mostrar qué base era firme.","Prepara una alternativa sencilla y reversible.","¿Qué sigue en pie cuando quitas lo que no funcionó?"],
+["Hay espacio para recuperar la esperanza.","Una posibilidad lejana igual puede orientarte.","Anota una señal pequeña de avance.","¿Qué te entusiasma cuando dejas de medir el riesgo?"],
+["No todo está claro y la imaginación completa huecos.","La duda no confirma nada: solo pide más información.","Anota qué dato te falta y cómo podrías conseguirlo.","¿Cuánto de lo que temes está comprobado?"],
+["Hay algo luminoso que puedes reconocer sin complicarlo.","Disfrutar también es una forma válida de avanzar.","Haz hoy una actividad que te haga bien.","¿Qué está funcionando y casi no lo celebras?"],
+["Llegó un momento de revisar lo vivido.","Aprender de algo no exige castigarte por ello.","Escribe una lección de una situación reciente.","¿Qué harías distinto y qué repetirías?"],
+["Un ciclo está cerca de completarse.","Antes de empezar otra cosa, mira lo que ya lograste.","Celebra un logro concreto, aunque sea pequeño.","¿Qué te falta para sentir que esto está cerrado?"]
+],
+en:[
+["Something is beginning and has no clear shape yet.","What if you did not need to know everything before moving?","Run a small trial that you can undo.","What would you try if it did not have to work the first time?"],
+["You have more resources at hand than you are using.","Perhaps nothing new is missing, only a new mix of what you know.","Choose one tool and use it for ten minutes.","Which of your skills are you taking for granted?"],
+["You sense something you cannot explain yet.","Listening a little longer is also doing something.","Write what you know and, separately, what you only assume.","What can calm tell you that hurry drowns out?"],
+["Something you care about is asking for care and time.","Growth cannot always be rushed.","Set aside time to create something or to rest.","What do you want to grow, and what does it need?"],
+["The matter needs order and clear limits.","Structure can hold you up rather than box you in.","Split the task in two steps and date the first.","Which boundary would make things easier?"],
+["You are between what is expected and what you believe.","A custom may hold something valuable and still need adjusting.","Ask someone experienced how they handled it.","Which inherited idea would you choose again today?"],
+["There is a choice that speaks about your values.","Choosing one thing also says what matters most.","Write two options and the value each stands for.","Which decision looks most like who you want to be?"],
+["There is movement, but check where it is heading.","Slowing down may help you stay on course.","Define the next step you can actually verify.","Which forces are pulling in different directions?"],
+["Patience is called for in something emotional.","Firmness and kindness can go together.","Breathe and pause before answering.","Where would being gentler with yourself help?"],
+["You need some distance to think clearly.","Stepping back is not walking away.","Find ten minutes without screens or opinions.","Which question can only you answer?"],
+["Circumstances are shifting and not all depends on you.","This moment is a stage, not the whole picture.","Make two lists: what you can do and what you cannot control.","Which change has already begun without your choosing?"],
+["Something asks to be looked at fairly.","Both facts and feelings deserve room.","Write one reason for and one against.","What would seem fair if it happened to someone else?"],
+["Something is on hold and pushing is not moving it.","From another angle, waiting may show you something.","Describe the situation as another person would.","What changes if you stop forcing the outcome?"],
+["A stage or a way of doing things is ending.","Letting go can make room for what comes next.","Choose one small thing to leave behind this week.","Which habit has already served its purpose?"],
+["Different needs are asking for balance.","You do not have to choose between all and nothing.","Adjust a routine so it is easier to sustain.","What mix would help you feel centred?"],
+["Something feels more binding than you would like.","Noticing the tie is already a first bit of freedom.","Set one small limit and see what changes.","What do you keep doing out of inertia?"],
+["A plan or a certainty is shifting.","What falls can show which foundation was solid.","Prepare a simple, reversible alternative.","What still stands once you remove what did not work?"],
+["There is room to recover hope.","A distant possibility can still guide you.","Note one small sign of progress.","What excites you when you stop weighing the risk?"],
+["Not everything is clear and imagination fills the gaps.","Doubt confirms nothing: it only asks for more information.","Note which fact is missing and how to get it.","How much of what you fear has been checked?"],
+["There is something bright you can simply acknowledge.","Enjoyment is also a valid way forward.","Do one thing today that does you good.","What is working that you barely celebrate?"],
+["It is time to review what you have lived.","Learning from something does not require punishing yourself.","Write one lesson from a recent situation.","What would you change, and what would you repeat?"],
+["A cycle is close to completion.","Before starting something else, see what you achieved.","Celebrate one concrete achievement, however small.","What would make this feel finished?"]
+]};
