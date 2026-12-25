@@ -3,8 +3,8 @@ import re,base64
 root=Path(__file__).parent
 p=root/"original.html"
 s=p.read_text(encoding="utf-8")
-css=(root/"observatorio.css").read_text(encoding="utf-8")+"\n"+(root/"experiencias.css").read_text(encoding="utf-8")+"\n"+(root/"inmersivo.css").read_text(encoding="utf-8")+"\n"+(root/"astral.css").read_text(encoding="utf-8")+"\n"+(root/"travesia.css").read_text(encoding="utf-8")
-js=(root/"observatorio.js").read_text(encoding="utf-8")+"\n"+(root/"experiencias.js").read_text(encoding="utf-8")+"\n"+(root/"inmersivo.js").read_text(encoding="utf-8")+"\n"+(root/"astral.js").read_text(encoding="utf-8")+"\n"+(root/"travesia.js").read_text(encoding="utf-8")
+css=(root/"observatorio.css").read_text(encoding="utf-8")+"\n"+(root/"experiencias.css").read_text(encoding="utf-8")+"\n"+(root/"inmersivo.css").read_text(encoding="utf-8")+"\n"+(root/"astral.css").read_text(encoding="utf-8")+"\n"+(root/"travesia.css").read_text(encoding="utf-8")+"\n"+(root/"umbral.css").read_text(encoding="utf-8")+"\n"+(root/"mejoras.css").read_text(encoding="utf-8")
+js=(root/"observatorio.js").read_text(encoding="utf-8")+"\n"+(root/"experiencias.js").read_text(encoding="utf-8")+"\n"+(root/"inmersivo.js").read_text(encoding="utf-8")+"\n"+(root/"astral.js").read_text(encoding="utf-8")+"\n"+(root/"travesia.js").read_text(encoding="utf-8")+"\n"+(root/"umbral.js").read_text(encoding="utf-8")+"\n"+(root/"tarot-textos.js").read_text(encoding="utf-8")+"\n"+(root/"mejoras.js").read_text(encoding="utf-8")
 css=css.replace("__ASTRAL_NEBULA__","data:image/webp;base64,"+base64.b64encode((root/"nebulosa.webp").read_bytes()).decode("ascii")).replace("__ASTRAL_FRONT__","data:image/webp;base64,"+base64.b64encode((root/"nubes-frente.webp").read_bytes()).decode("ascii"))
 css=css.replace("__FLIGHT_CLOUD_0__","data:image/webp;base64,"+base64.b64encode((root/"nube-vuelo-0.webp").read_bytes()).decode("ascii")).replace("__FLIGHT_CLOUD_1__","data:image/webp;base64,"+base64.b64encode((root/"nube-vuelo-1.webp").read_bytes()).decode("ascii"))
 def once(old,new):
@@ -30,7 +30,8 @@ js=js.replace('b.title=b.getAttribute("aria-label")||"";','b.title=b.getAttribut
 # Pause preference should not override OS accessibility preferences.
 js=js.replace('b.setAttribute("aria-pressed",String(reduceMotion()));','b.setAttribute("aria-pressed",String(reduceMotion()));b.disabled=motionMedia.matches;')
 once('(function init() {',js+'\n(function init() {')
-once("</body>", '<script src="premium-link.js"></script></body>')
+# Informes premium: enlace oculto hasta que los informes existan. Para mostrarlo, descomentar:
+# once("</body>", '<script src="premium-link.js"></script></body>')
 out=root.parent/"public"/"index.html"
 out.write_bytes(s.replace("\n","\r\n").encode("utf-8"))
 qa=root.parent/".qa"
