@@ -146,3 +146,32 @@ test("Expired chart data are removed without erasing payment records",async()=>{
  a.equal(await prune(({name})=>name==="cielo-live-pp"?db:mp,now),1);
  a.equal((await db.getWithMetadata(id)).data.capture,"ABC");a.equal((await db.getWithMetadata(id)).data.charts,undefined);a.deepEqual((await db.getWithMetadata(other)).data.charts,[2]);
 });
+
+// Orders API (Checkout Pro) uses the app-specific Order resource, not a preference.
+test("Checkout Pro Orders: official request, payment verification, webhook and PDF",async()=>{
+ const get=dbFactory(),appid="1234567890123456",order="ORD01J49MMW3SSBK5PSV3DFR32959",payment="PAY01J67CQQH5904WDBVZEM4JMEP3";
+ const envOrders={get:k=>k==="MP_LIVE_API"?"orders":k==="MP_LIVE_APPLICATION_ID"?appid:liveVals[k]};
+ const b={...purchase("personal","mp","5000.00","ARS"),consent:true,births:[pb],email:"buyer@example.invalid"};let status="created",detail="created",amount="5000.00",seller="789",application=appid,refund=false,chargeback=false,dup=false,created=0;
+ const o=()=>({id:order,type:"online",processing_mode:"manual",external_reference:b.id,user_id:seller,integration_data:{application_id:application},currency:"ARS",country_code:"ARG",status,status_detail:detail,total_amount:amount,total_paid_amount:status==="processed"?"5000.00":"0.00",checkout_url:"https://www.mercadopago.com.ar/checkout/v1/redirect?order_id="+order,transactions:{payments:status==="processed"?[{id:payment,amount:"5000.00",paid_amount:"5000.00",status:"processed",status_detail:"accredited"},...(dup?[{id:"PAY01J67CQQH5904WDBVZEM4JMEP4",amount:"5000.00",paid_amount:"5000.00",status:"processed",status_detail:"accredited"}]:[])]:[],refunds:refund?[{amount:"1.00",status:"processed"}]:[],chargebacks:chargeback?[{status:"in_process"}]:[]}});
+ const send=async(u,m)=>{
+  a.ok(u.startsWith("https://api.mercadopago.com/"));
+  if(u.endsWith("/users/me"))return Response.json({id:789,tags:[]});
+  if(u.endsWith("/v1/orders")){created++;a.equal(m.headers["X-Idempotency-Key"],b.id);const x=JSON.parse(m.body);a.equal(x.type,"online");a.equal(x.processing_mode,"manual");a.equal(x.capture_mode,"automatic_async");a.equal(x.total_amount,"5000.00");a.equal(x.payer.email,b.email);a.equal(x.external_reference,b.id);a.equal(x.config.online.success_url,origin+"/checkout.html?mp="+b.id);a.equal(x.items[0].title,"Velo Violeta | Atlas Astral Personal");return Response.json(o());}
+  if(u.endsWith("/v1/orders/"+order))return Response.json(o());a.fail(u);
+ };
+ const data=await (await checkout(req("/api/checkout",null,testHeader),liveCtx,envOrders,get,send)).json();a.equal(data.products[0].methods.mp.requiresEmail,true);
+ a.equal((await checkout(req("/api/checkout",{...b,email:"bad"},testHeader),liveCtx,envOrders,get,send)).status,400);a.equal(created,0);
+ const res=await checkout(req("/api/checkout",b,testHeader),liveCtx,envOrders,get,send);a.equal(res.status,200);a.ok((await res.json()).url.includes(order));a.equal(created,1);
+ a.equal((await checkout(req("/api/checkout",b,testHeader),liveCtx,envOrders,get,send)).status,409);a.equal(created,1);
+ const cookie=res.headers.get("set-cookie").split(";")[0],state=async(d=false,auth=cookie)=>checkout(req("/api/checkout?mp="+b.id+(d?"&download=1":""),null,{cookie:auth}),liveCtx,envOrders,get,send);
+ a.equal((await state(true)).status,403);a.equal((await state(true,"")).status,403);
+ status="processed";detail="accredited";for(const bad of ["price","seller","app","dup","refund","chargeback"]){
+  amount=bad==="price"?"0.01":"5000.00";seller=bad==="seller"?"666":"789";application=bad==="app"?"999":appid;dup=bad==="dup";refund=bad==="refund";chargeback=bad==="chargeback";a.equal((await state(true)).status,403);
+ }
+ amount="5000.00";seller="789";application=appid;dup=false;refund=false;chargeback=false;
+ const ts=String(Date.now()),rid="request-123",sig=createHmac("sha256",liveVals.MP_LIVE_WEBHOOK_SECRET).update("id:"+order+";request-id:"+rid+";ts:"+ts+";").digest("hex");
+ const hook=s=>notifyMP(req("/api/mp/webhook?type=order&data.id="+order,{},{ "x-request-id":rid,"x-signature":"ts="+ts+",v1="+s}),liveCtx,envOrders,get,send);
+ a.equal((await hook("bad")).status,401);a.equal((await hook(sig)).status,200);a.equal((await hook(sig)).status,200);
+ a.equal((await (await state()).json()).estado,"live_confirmed");const pdf=await state(true);a.equal(pdf.status,200);a.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(),3);
+ refund=true;a.equal((await state(true)).status,403);
+});

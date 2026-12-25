@@ -33,7 +33,7 @@ function field(p,i){
 function choose(p){
  if(busy)return;selected=p;attempt=null;el("pay").hidden=false;el("selected").textContent=p.name;
  el("methods").replaceChildren();el("status").textContent="";el("births").replaceChildren();
- const active=Object.values(p.methods||{}).some(Boolean);el("birthform").hidden=!(live&&active);el("consent").checked=false;
+ const active=Object.values(p.methods||{}).some(Boolean);el("birthform").hidden=!(live&&active);el("payer-field").hidden=!p.methods?.mp?.requiresEmail;el("consent").checked=false;
  if(live&&active)for(let i=0;i<(p.id==="dos"?2:1);i++)field(el("births"),i);
  let n=0;for(const [type,m] of Object.entries(p.methods||{})){if(!m)continue;n++;const b=document.createElement("button");b.textContent=(type==="mp"?"Mercado Pago":"PayPal")+" · "+m.currency+" "+m.value;b.onclick=()=>begin(type,m);el("methods").append(b);}
  if(!n)el("status").textContent="La pasarela todavía no está configurada. No hay cobros habilitados.";
@@ -43,11 +43,12 @@ function birthData(){return Array.from(el("births").querySelectorAll("fieldset")
 async function begin(method,m){
  if(busy||!selected)return;
  if(live&&!el("birthform").reportValidity())return;
+ if(method==="mp"&&m.requiresEmail){el("payer-email").required=true;if(!el("payer-email").reportValidity())return;}
  busy=true;for(const b of el("methods").children)b.disabled=true;
  el("status").textContent=live?"Preparando tu informe y orden de pago.":"Preparando orden de prueba.";
  attempt=attempt||crypto.randomUUID();
  try{
-  const payload={id:attempt,sku:selected.id,method,...m,...(live?{births:birthData(),consent:el("consent").checked}:{})};
+  const payload={id:attempt,sku:selected.id,method,...m,...(method==="mp"&&m.requiresEmail?{email:el("payer-email").value}:{}),...(live?{births:birthData(),consent:el("consent").checked}:{})};
   const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json",...(key?{"X-Cielo-Test":key}:{})},body:JSON.stringify(payload)});
   const j=await r.json();if(!r.ok){el("status").textContent=j.error||"No se pudo crear orden";if(r.status===400){busy=false;attempt=null;for(const b of el("methods").children)b.disabled=false;}return;}
   const u=new URL(j.url,location.origin);

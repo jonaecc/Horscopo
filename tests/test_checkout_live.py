@@ -14,7 +14,7 @@ class Fixture(SimpleHTTPRequestHandler):
  def do_GET(self):
   if urlparse(self.path).path=="/api/checkout":
    code=self.headers.get("X-Cielo-Test");unlocked=code=="fixture-code"
-   self.json({"live":True,"private":not unlocked,"contact":"test@example.invalid","products":[{"id":"personal","name":"Atlas Astral Personal","usd":"2.99","ars":"5000.00","methods":{"paypal":{"value":"2.99","currency":"USD"} if unlocked else None,"mp":{"value":"5000.00","currency":"ARS"} if unlocked else None}},{"id":"dos","name":"Atlas de Dos Cielos","usd":"4.99","ars":"8300.00","methods":{"paypal":{"value":"4.99","currency":"USD"} if unlocked else None,"mp":{"value":"8300.00","currency":"ARS"} if unlocked else None}}]})
+   self.json({"live":True,"private":not unlocked,"contact":"test@example.invalid","products":[{"id":"personal","name":"Atlas Astral Personal","usd":"2.99","ars":"5000.00","methods":{"paypal":{"value":"2.99","currency":"USD"} if unlocked else None,"mp":{"value":"5000.00","currency":"ARS","requiresEmail":True} if unlocked else None}},{"id":"dos","name":"Atlas de Dos Cielos","usd":"4.99","ars":"8300.00","methods":{"paypal":{"value":"4.99","currency":"USD"} if unlocked else None,"mp":{"value":"8300.00","currency":"ARS","requiresEmail":True} if unlocked else None}}]})
   else:super().do_GET()
  def do_POST(self):
   b=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -85,6 +85,13 @@ try:
  wait_for(lambda:orders)
  b,k=orders[0]
  check(k=="fixture-code" and b["sku"]=="dos" and b["method"]=="paypal" and b["value"]=="4.99" and b["consent"] is True and len(b["births"])==2,"solicitud live contiene precio, consentimiento, dos cartas y autorización")
+ wait_for(lambda:ev("!document.querySelectorAll('#methods button')[1].disabled"))
+ before=len(orders);click("#methods button:nth-child(2)")
+ check(len(orders)==before,"Mercado Pago Orders exige correo válido")
+ ev("document.getElementById('payer-email').value='buyer@example.invalid'");click("#methods button:nth-child(2)")
+ wait_for(lambda:len(orders)>before)
+ b,k=orders[-1]
+ check(b["method"]=="mp" and b["value"]=="8300.00" and b["email"]=="buyer@example.invalid","envía correo solo a la pasarela Orders")
  check(not errors,"sin errores JavaScript live")
 finally:
  proc.terminate()

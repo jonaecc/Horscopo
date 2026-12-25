@@ -31,9 +31,9 @@ export function mpConfig(req,ctx,env){
  const isLive=live(req,ctx,env);if(!isLive&&!sandbox(req,ctx,env))return;
  const mode=isLive?"LIVE":"SANDBOX",get=k=>env.get("MP_"+mode+"_"+k);
  if(get("ENABLED")!=="si")return;
- const token=get("ACCESS_TOKEN"),secret=get("WEBHOOK_SECRET"),session=env.get("CIELO_"+mode+"_SESSION_SECRET"),seller=get("SELLER_ID");
- if(!token||!secret||!session||session.length<32||(isLive&&!/^\d{1,24}$/.test(seller||"")))return;
- return {origin:new URL(req.url).origin,token,secret,session,live:isLive,seller,price:id=>{
+ const token=get("ACCESS_TOKEN"),secret=get("WEBHOOK_SECRET"),session=env.get("CIELO_"+mode+"_SESSION_SECRET"),seller=get("SELLER_ID"),orderApi=get("API")==="orders",application=get("APPLICATION_ID");
+ if(!token||!secret||!session||session.length<32||(isLive&&!/^\d{1,24}$/.test(seller||""))||(orderApi&&!/^\d{1,24}$/.test(application||"")))return;
+ return {origin:new URL(req.url).origin,token,secret,session,live:isLive,seller,orderApi,application,price:id=>{
   const value=get("PRECIO_"+id.toUpperCase());
   return /^\d{1,8}(\.\d{1,2})?$/.test(value||"")&&Number(value)>0?Number(value).toFixed(2):null;
  }};
@@ -42,5 +42,5 @@ export function options(req,ctx,env,id){
  if(!getProduct(id))return {};
  const pp=ppConfig(req,ctx,env),mp=mpConfig(req,ctx,env);
  const p=pp?.get("PRECIO_"+id.toUpperCase()),m=mp?.price(id);
- return {paypal:pp?.currency==="USD"&&/^(0|[1-9]\d{0,8})\.\d{2}$/.test(p||"")&&Number(p)>0?{value:p,currency:"USD"}:null,mp:m?{value:m,currency:"ARS"}:null};
+ return {paypal:pp?.currency==="USD"&&/^(0|[1-9]\d{0,8})\.\d{2}$/.test(p||"")&&Number(p)>0?{value:p,currency:"USD"}:null,mp:m?{value:m,currency:"ARS",...(mp.orderApi?{requiresEmail:true}:{})}:null};
 }

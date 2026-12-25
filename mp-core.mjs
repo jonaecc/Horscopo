@@ -4,10 +4,10 @@ import {getProduct,json} from "./catalog.mjs";
 import {pdfResponse} from "./report-core.mjs";
 export const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const paymentId=/^\d{1,24}$/;
-const cookieName=id=>"__Host-cpmp-"+id;
-const mac=(c,id)=>createHmac("sha256",c.session).update(c.origin+"|"+id).digest("hex");
-const equal=(a,b)=>/^[a-f0-9]{64}$/i.test(a||"")&&timingSafeEqual(Buffer.from(a,"hex"),Buffer.from(b,"hex"));
-function authorized(req,c,id){
+export const cookieName=id=>"__Host-cpmp-"+id;
+export const mac=(c,id)=>createHmac("sha256",c.session).update(c.origin+"|"+id).digest("hex");
+export const equal=(a,b)=>/^[a-f0-9]{64}$/i.test(a||"")&&timingSafeEqual(Buffer.from(a,"hex"),Buffer.from(b,"hex"));
+export function authorized(req,c,id){
  const raw=req.headers.get("cookie")?.split(/;\s*/).find(x=>x.startsWith(cookieName(id)+"="))?.split("=")[1];
  return equal(raw,mac(c,id));
 }
@@ -18,7 +18,7 @@ export function firmado(req,clave){
  const digest=createHmac("sha256",clave).update("id:"+id+";request-id:"+rid+";ts:"+parts.ts+";").digest("hex");
  return equal(parts.v1,digest);
 }
-async function api(c,send,path,body,id){
+export async function api(c,send,path,body,id){
  const r=await send("https://api.mercadopago.com"+path,{method:body?"POST":"GET",redirect:"error",headers:{Authorization:"Bearer "+c.token,"Content-Type":"application/json",...(id?{"X-Idempotency-Key":id}:{})},body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw Error("MP unavailable");
  return r.json();
